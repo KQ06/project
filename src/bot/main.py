@@ -19,6 +19,7 @@ HANDLER_MODULES = (
     "src.bot.handlers.add",
     "src.bot.handlers.list",
     "src.bot.handlers.manage",
+    "src.bot.handlers.timezone",
 )
 
 
@@ -74,11 +75,17 @@ async def main(
         bot = Bot(token=settings.bot_token)
 
     repo = None
+    scheduler = None
     if dp is None:
         if settings is not None:
             from src.bot.db.repository import DeadlineRepository
+            from src.bot.services.reminders import ReminderService
+            from src.bot.services.scheduler import create_scheduler
 
             repo = await DeadlineRepository.from_path(settings.db_path)
+            reminder_service = ReminderService(bot=bot, repo=repo)
+            scheduler = create_scheduler(reminder_service)
+            scheduler.start()
         dp = create_dispatcher(repo=repo)
 
     try:
@@ -87,6 +94,8 @@ async def main(
         logger.error("Ошибка при работе бота: %s", exc)
         raise
     finally:
+        if scheduler is not None:
+            scheduler.shutdown(wait=False)
         if repo is not None:
             await repo.close()
         await bot.session.close()
