@@ -1,5 +1,5 @@
 import html
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 
 from aiogram import F, Router
 from aiogram.filters import Command, CommandObject, StateFilter
@@ -164,6 +164,28 @@ async def cb_done(
             parse_mode="HTML",
         )
     await callback.answer("Отмечено выполненным")
+
+
+@router.callback_query(F.data.startswith("snooze:"))
+async def cb_snooze(
+    callback: CallbackQuery,
+    repo: DeadlineRepository | None = None,
+    now_utc: datetime | None = None,
+) -> None:
+    raw_id = (callback.data or "").split(":", maxsplit=1)[-1]
+    if not raw_id.isdigit() or repo is None:
+        await callback.answer()
+        return
+    notification_id = int(raw_id)
+    ref_utc = now_utc or datetime.now(UTC).replace(tzinfo=None)
+    new_time = ref_utc + timedelta(hours=3)
+    rescheduled = await repo.reschedule_notification(notification_id, new_time)
+    if not rescheduled:
+        await callback.answer("Не удалось перенести напоминание")
+        return
+    if callback.message is not None:
+        await callback.message.edit_reply_markup(reply_markup=None)
+    await callback.answer("⏰ Напомню через 3 часа")
 
 
 @router.message(Command("delete"))
