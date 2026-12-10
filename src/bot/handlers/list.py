@@ -47,12 +47,17 @@ def build_list_page(
 ) -> tuple[str, InlineKeyboardMarkup | None]:
     """Сформировать текст списка дедлайнов и клавиатуру пагинации."""
     if not deadlines:
-        return (
+        add_keyboard = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [InlineKeyboardButton(text="➕ Добавить", callback_data="add_start")]
+            ]
+        )
+        empty_text = (
             "Дедлайнов нет 🎉\n\n"
             "Добавь первый дедлайн командой:\n"
-            "<code>/add Лабораторная 5 | 20.12.2026 23:59 | 6 | 10</code>",
-            None,
+            "<code>/add Лабораторная 5 | 20.12.2026 23:59 | 6 | 10</code>"
         )
+        return empty_text, add_keyboard
 
     now = now or datetime.now()
     total_pages = math.ceil(len(deadlines) / page_size)
