@@ -2,6 +2,7 @@ import asyncio
 import logging
 import os
 import sys
+from importlib import import_module
 
 from aiogram import Bot, Dispatcher
 
@@ -13,6 +14,13 @@ logging.basicConfig(
 )
 logger = logging.getLogger("src.bot.main")
 
+HANDLER_MODULES = (
+    "src.bot.handlers.base",
+    "src.bot.handlers.add",
+    "src.bot.handlers.list",
+    "src.bot.handlers.manage",
+)
+
 
 def create_dispatcher(repo=None) -> Dispatcher:
     """Создание и настройка диспетчера с подключением роутеров."""
@@ -20,26 +28,14 @@ def create_dispatcher(repo=None) -> Dispatcher:
     if repo is not None:
         dp["repo"] = repo
 
-    try:
-        from src.bot.handlers import base
-        base.router._parent_router = None
-        dp.include_router(base.router)
-    except (ImportError, AttributeError) as exc:
-        logger.debug("Base router not loaded: %s", exc)
-
-    try:
-        from src.bot.handlers import add
-        add.router._parent_router = None
-        dp.include_router(add.router)
-    except (ImportError, AttributeError) as exc:
-        logger.debug("Add router not loaded: %s", exc)
-
-    try:
-        from src.bot.handlers import list as list_handler
-        list_handler.router._parent_router = None
-        dp.include_router(list_handler.router)
-    except (ImportError, AttributeError) as exc:
-        logger.debug("List router not loaded: %s", exc)
+    for module_path in HANDLER_MODULES:
+        try:
+            module = import_module(module_path)
+            router = module.router
+            router._parent_router = None
+            dp.include_router(router)
+        except (ImportError, AttributeError) as exc:
+            logger.debug("Router %s not loaded: %s", module_path, exc)
 
     return dp
 
@@ -60,14 +56,13 @@ async def main(
     logger.info("Bot started")
 
     # В тестах или при явном флаге завершаем работу после инициализации
-    if bot is None or dp is None:
-        if (
-            skip_polling
-            or os.getenv("SKIP_POLLING") == "1"
-            or "PYTEST_CURRENT_TEST" in os.environ
-            or "--dry-run" in sys.argv
-        ):
-            return
+    if (bot is None or dp is None) and (
+        skip_polling
+        or os.getenv("SKIP_POLLING") == "1"
+        or "PYTEST_CURRENT_TEST" in os.environ
+        or "--dry-run" in sys.argv
+    ):
+        return
 
     if bot is None:
         if not settings or not settings.bot_token:
