@@ -1,6 +1,8 @@
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
+
 from aiogram.types import Message, User
+
 from src.bot.handlers.base import HELP_TEXT, cmd_help, cmd_start
 
 

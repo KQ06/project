@@ -4,7 +4,6 @@ import subprocess
 import sys
 from unittest.mock import AsyncMock, MagicMock
 
-import pytest
 from aiogram import Bot, Dispatcher
 
 from src.bot.main import create_dispatcher, main
@@ -38,6 +37,7 @@ def test_main_with_mock_bot_and_dispatcher():
 def test_main_subprocess_execution():
     result = subprocess.run(
         [sys.executable, "-m", "src.bot.main"],
+        check=False,
         capture_output=True,
         text=True,
         timeout=10,
