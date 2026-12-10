@@ -24,15 +24,20 @@ Wiki проекта: [перейти в Wiki](https://github.com/KQ06/project/wi
 
 ## Что умеет продукт сейчас
 
-Статус: реализован и откалиброван рабочий инкремент MVP (7 Must-have задач):
+Статус: реализованы задачи **MVP (`B-01`–`B-15`)**, **Release 1.0 (`B-16`–`B-21`)** и модель групп в БД (**`B-22`**):
 - **B-01 (WBS 1.1.1):** Каркас приложения на `aiogram 3`, точка входа `src/bot/main.py`, диспетчер и жизненный цикл.
 - **B-02 (WBS 1.1.2):** Конфигурация через `.env` и валидация настроек (`src/bot/config.py`).
 - **B-03 (WBS 1.1.3):** Команды `/start` (приветствие и регистрация пользователя) и `/help` (справочник команд) в `src/bot/handlers/base.py`.
-- **B-04 (WBS 1.2.1):** Схема базы данных SQLite (`src/bot/db/schema.sql`, `src/bot/db/database.py`): таблицы `users`, `deadlines`, `notifications`, внешние ключи и индексы.
-- **B-05 (WBS 1.2.2):** Асинхронный репозиторий `DeadlineRepository` на `aiosqlite` (`src/bot/db/repository.py`) с полным набором CRUD-операций и отменой уведомлений при завершении.
-- **B-06 (WBS 1.3.1):** Команда `/add` с гибким парсингом даты, времени, часов и веса (`src/bot/parsing.py`, `src/bot/handlers/add.py`) и сохранением в SQLite.
+- **B-04, B-22 (WBS 1.2.1, 3.1.1):** Схема базы данных SQLite и миграции (`src/bot/db/schema.sql`, `src/bot/db/database.py`): таблицы `users`, `deadlines`, `notifications`, `groups`, `group_members`, `group_deadlines`, внешние ключи и индексы.
+- **B-05 (WBS 1.2.2):** Асинхронный репозиторий `DeadlineRepository` на `aiosqlite` (`src/bot/db/repository.py`) с CRUD-операциями, расписанием напоминаний и профилем пользователя.
+- **B-06, B-07 (WBS 1.3.1, 1.3.2):** Команда `/add` одной строкой и пошаговый FSM-диалог с кнопками быстрого выбора срока (`Сегодня`, `Завтра`, `Через неделю`) в `src/bot/parsing.py`, `src/bot/handlers/add.py`.
 - **B-08 (WBS 1.3.3):** Команда `/list` (`src/bot/handlers/list.py`) с выводом активных дедлайнов, расчётом оставшегося времени и inline-пагинацией при `> 10` задач.
-- **Автотесты:** 30 модульных тестов в каталоге `tests/` (`test_main.py`, `test_config.py`, `test_base.py`, `test_parsing.py`, `test_db_schema.py`, `test_repository.py`, `test_list.py`).
+- **B-09, B-10 (WBS 1.3.4, 1.3.5):** Команды `/done <id>` (и кнопка «✅ Выполнено»), `/edit <id>` и `/delete <id>` с подтверждением (`src/bot/handlers/manage.py`).
+- **B-11, B-12, B-13 (WBS 1.4.1–1.4.3):** Планировщик `APScheduler` (`src/bot/services/scheduler.py`), сервис напоминаний за 7/3/1 день с журналом и защитой от дублей (`src/bot/services/reminders.py`), настройка часового пояса и времени напоминаний `/timezone` (`src/bot/handlers/timezone.py`).
+- **B-16, B-17 (WBS 2.1.1, 2.1.2):** Расчёт приоритета `PriorityService` (`src/bot/services/priority.py`) и команда `/top` (`src/bot/handlers/analytics.py`).
+- **B-18, B-19 (WBS 2.2.1, 2.2.2):** Недельная статистика `StatsService` (`src/bot/services/stats.py`), команда `/stats` и отключаемый воскресный дайджест.
+- **B-20, B-21 (WBS 2.3.1, 2.3.2):** Генерация календаря RFC 5545 `IcsExportService` (`src/bot/services/ics_export.py`) и команда `/export` (`deadlines.ics`).
+- **B-14, B-15 (WBS 1.5.1, 1.5.2):** 52 модульных теста в каталоге `tests/` (покрытие `> 85%`) и CI-проверка `ruff` + `pytest` в `.github/workflows/ci.yml`.
 
 ---
 

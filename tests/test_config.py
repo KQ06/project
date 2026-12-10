@@ -1,6 +1,8 @@
 from pathlib import Path
+
 import pytest
-from src.bot.config import ConfigError, Settings, load_settings
+
+from src.bot.config import ConfigError, load_settings
 
 
 def test_load_settings_missing_token(monkeypatch):
