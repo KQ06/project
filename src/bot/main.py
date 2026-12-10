@@ -20,6 +20,7 @@ HANDLER_MODULES = (
     "src.bot.handlers.list",
     "src.bot.handlers.manage",
     "src.bot.handlers.timezone",
+    "src.bot.handlers.analytics",
 )
 
 
@@ -81,10 +82,14 @@ async def main(
             from src.bot.db.repository import DeadlineRepository
             from src.bot.services.reminders import ReminderService
             from src.bot.services.scheduler import create_scheduler
+            from src.bot.services.stats import send_weekly_digests
 
             repo = await DeadlineRepository.from_path(settings.db_path)
             reminder_service = ReminderService(bot=bot, repo=repo)
-            scheduler = create_scheduler(reminder_service)
+            scheduler = create_scheduler(
+                reminder_service,
+                digest_callback=lambda: send_weekly_digests(bot=bot, repo=repo),
+            )
             scheduler.start()
         dp = create_dispatcher(repo=repo)
 

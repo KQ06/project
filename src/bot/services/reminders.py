@@ -13,11 +13,13 @@ from aiogram.exceptions import (
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from src.bot.db.repository import (
+    Deadline,
     DeadlineRepository,
     PendingNotification,
     resolve_timezone,
 )
 from src.bot.handlers.list import format_remaining
+from src.bot.services.priority import PriorityService
 
 logger = logging.getLogger(__name__)
 
@@ -48,11 +50,23 @@ def format_reminder_text(
     tz: ZoneInfo = resolve_timezone(item.user_timezone)
     now_local = ref_utc.replace(tzinfo=UTC).astimezone(tz).replace(tzinfo=None)
     remaining = format_remaining(item.due_date, now_local)
+    prio = PriorityService.calculate(
+        Deadline(
+            id=item.deadline_id,
+            user_id=item.user_id,
+            title=item.title,
+            due_date=item.due_date,
+            hours=item.hours,
+            weight=item.weight,
+        ),
+        now=now_local,
+    )
     return (
         f"⏰ <b>Напоминание (за {item.offset_days} дн.)</b>\n\n"
         f"• <b>Задача №{item.deadline_id}:</b> {html.escape(item.title)}\n"
         f"• <b>Срок:</b> {item.due_date:%d.%m.%Y %H:%M}\n"
-        f"• <b>Осталось:</b> {remaining}"
+        f"• <b>Осталось:</b> {remaining}\n"
+        f"• <b>Приоритет:</b> {prio.emoji} {prio.score}/100 ({prio.label})"
     )
 
 
